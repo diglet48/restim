@@ -209,8 +209,19 @@ class FOCStimProtoDevice(QObject, OutputDevice):
         self.api.on_notification_debug_as5311.connect(self.handle_notification_debug_as5311)
         self.api.on_notification_debug_teleplot.connect(self.handle_notification_debug_teleplot)
 
+        self.get_uptime()
+
         # grab firmware version
         self.get_firmware_version()
+
+    def get_uptime(self):
+        def on_uptime_response(response: Response):
+            if response.HasField('response_timestamp_get'):
+                self.new_uptime_data.emit(response.response_timestamp_get.timestamp_ms / 1000)
+
+        fut = self.api.request_get_timestamp()
+        fut.set_timeout(TIMEOUT_SETUP)
+        fut.on_result.connect(on_uptime_response)
 
     def get_firmware_version(self):
         logger.info("get firmware version...")
@@ -535,6 +546,7 @@ class FOCStimProtoDevice(QObject, OutputDevice):
 
     new_imu_sensor_data = Signal(IMUData)
     new_as5311_sensor_data = Signal(AS5311Data)
+    new_uptime_data = Signal(float)     # seconds since the device booted
     new_pressure_sensor_data = Signal(PressureData)
     new_battery_data = Signal(float)  # TODO: more battery stats
     new_device_volume_data = Signal(float)
