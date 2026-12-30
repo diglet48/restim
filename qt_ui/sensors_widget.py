@@ -66,6 +66,7 @@ class SensorsWidget(QWidget, Ui_SensorsWidget):
         self.new_as5311_sensor_data_from_device.connect(category_as5311.sensor_data_from_device)
         self.new_as5311_sensor_data_from_network.connect(category_as5311.sensor_data_from_network)
         category_as5311.device_data_calibrated.connect(self.as5311_device_data_calibrated)
+        self.new_device_uptime.connect(category_as5311.device_uptime_received)
         self.category_as5311 = category_as5311
         category_pressure = SensorCategoryPressure()
         self.new_pressure_sensor_data_from_device.connect(category_pressure.sensor_data_from_device)
@@ -236,6 +237,7 @@ class SensorsWidget(QWidget, Ui_SensorsWidget):
             for node in nodes:
                 node.save_settings()
 
+    new_device_uptime = Signal(float)
     new_as5311_sensor_data_from_device = Signal(AS5311Data)
     new_as5311_sensor_data_from_network = Signal(AS5311Data)
     # device data with the zero offset applied, for sharing over websocket

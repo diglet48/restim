@@ -8,7 +8,7 @@ from google.protobuf.message import DecodeError
 from device.focstim.constants_pb2 import AxisType, OutputMode
 from device.focstim.focstim_rpc_pb2 import Request, RpcMessage, Response
 from device.focstim.hdlc import HDLC
-from device.focstim.messages_pb2 import RequestFirmwareVersion, RequestAxisSet, RequestAxisMoveTo, RequestTimestampSet, \
+from device.focstim.messages_pb2 import RequestFirmwareVersion, RequestAxisSet, RequestAxisMoveTo, RequestTimestampSet, RequestTimestampGet, \
     RequestSignalStart, RequestSignalStop, RequestCapabilitiesGet, RequestDebugStm32DeepSleep, \
     RequestDebugEnterBootloader, RequestWifiParametersSet, RequestWifiIPGet, RequestLSM6DSOXStart, \
     RequestLSM6DSOXStop, RequestLockDeviceVolume
@@ -200,6 +200,13 @@ class FOCStimProtoAPI(QObject):
                 request_timestamp_set=RequestTimestampSet(
                     timestamp_ms=int(time.time_ns() // 1000 // 1000)
                 )
+            )
+        )
+
+    def request_get_timestamp(self) -> Future:
+        return self.send_request(Request(
+                id=self.next_request_id(),
+                request_timestamp_get=RequestTimestampGet()
             )
         )
 

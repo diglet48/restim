@@ -150,6 +150,7 @@ class SensorCategoryAS5311(SensorCategory):
         # so the zero point is set per session and not saved to settings.
         self.offset = 0.0
         self.recent_device_samples = collections.deque()   # (timestamp, raw position)
+        self.last_uptime = None     # (timestamp, device uptime in seconds)
 
     def sensor_data_from_device(self, data: AS5311Data):
         now = time.time()
@@ -160,6 +161,22 @@ class SensorCategoryAS5311(SensorCategory):
         data = AS5311Data(data.x - self.offset)
         self.device_data_calibrated.emit(data)
         super().sensor_data_from_device(data)
+
+    def device_uptime_received(self, uptime):
+        """
+        Called on every connect. The device counts positions from its last boot,
+        so the zero offset is no longer valid if it was restarted since.
+        """
+        now = time.time()
+        if self.last_uptime is not None:
+            last_time, last_uptime = self.last_uptime
+            # allow for 2% difference between the clocks
+            if uptime < last_uptime + (now - last_time) * 0.98 - 1:
+                # The nodes are not told: their state is relative to the old zero, and
+                # shifting it by the outdated offset would only add a false jump.
+                self.offset = 0.0
+                self.recent_device_samples.clear()
+        self.last_uptime = (now, uptime)
 
     def can_calibrate_zero(self):
         return (self.radio_device.isChecked() and

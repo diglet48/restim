@@ -566,6 +566,7 @@ class Window(QMainWindow, Ui_MainWindow):
                 self.output_device.disconnected.connect(self.signal_stop)
 
                 output_device.new_as5311_sensor_data.connect(self.page_sensors.new_as5311_sensor_data_from_device)
+                output_device.new_uptime_data.connect(self.page_sensors.new_device_uptime)
                 output_device.new_imu_sensor_data.connect(self.page_sensors.new_imu_sensor_data_from_device)
                 output_device.new_pressure_sensor_data.connect(self.page_sensors.new_pressure_sensor_data_from_device)
                 algorithm.sensor_node = self.page_sensors
