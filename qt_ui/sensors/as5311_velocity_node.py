@@ -102,7 +102,7 @@ class AS5311VelocitySensorNode(QWidget, SensorNodeInterface):
 
         now = time.time()
         dt = now - self.last_update
-        alpha = np.exp(-dt / self.spinbox_decay.value()) if self.spinbox_decay.value() > 0 else 1
+        alpha = np.exp(-dt / self.spinbox_decay.value()) if self.spinbox_decay.value() > 0 else 0
         self.last_update = now
 
         velo = (data.x - self.last_position) / max(.001, dt)

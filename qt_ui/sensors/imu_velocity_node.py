@@ -92,7 +92,7 @@ class IMUVelocityNode(QtWidgets.QWidget, SensorNodeInterface):
 
         now = time.time()
         dt = now - self.last_update
-        alpha = np.exp(-dt / self.spinbox_decay.value()) if self.spinbox_decay.value() > 0 else 1
+        alpha = np.exp(-dt / self.spinbox_decay.value()) if self.spinbox_decay.value() > 0 else 0
         self.last_update = now
 
         new_value = np.abs(data.gyr_x) + np.abs(data.gyr_y) + np.abs(data.gyr_z)
