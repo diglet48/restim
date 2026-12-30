@@ -158,11 +158,11 @@ class AS5311VelocitySensorNode(QWidget, SensorNodeInterface):
         settings.sensor_as5311_velocity_range.set(self.spinbox_range.value())
         settings.sensor_as5311_velocity_volume.set(self.spinbox_volume.value())
         settings.sensor_as5311_velocity_decay.set(self.spinbox_decay.value())
-        settings.sensor_as5311_velocity_decay.set(self.spinbox_decay.value())
+        settings.sensor_as5311_velocity_absolute.set(self.checkbox.isChecked())
 
     def load_settings(self):
         self.spinbox_threshold.setValue(settings.sensor_as5311_velocity_threshold.get())
         self.spinbox_range.setValue(settings.sensor_as5311_velocity_range.get())
         self.spinbox_volume.setValue(settings.sensor_as5311_velocity_volume.get())
         self.spinbox_decay.setValue(settings.sensor_as5311_velocity_decay.get())
-        self.spinbox_decay.setValue(settings.sensor_as5311_velocity_decay.get())
+        self.checkbox.setChecked(settings.sensor_as5311_velocity_absolute.get())
