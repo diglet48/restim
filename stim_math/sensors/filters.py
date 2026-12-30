@@ -27,3 +27,25 @@ class HighPass:
         out = self.b[0] * data + self.zi
         self.zi = self.b[1] * data - self.a[1] * out
         return out[0]
+
+
+class VariableRateHighPass:
+    """
+    1st order high-pass for samples that arrive at irregular intervals.
+    """
+    def __init__(self, bandlimit):
+        self.bandlimit = bandlimit
+        self.last_input = None
+        self.last_output = 0.0
+
+    def update(self, data, dt):
+        """
+        :param data: new sample
+        :param dt: seconds since the previous sample
+        """
+        if self.last_input is None:
+            self.last_input = data
+        alpha = np.exp(-2 * np.pi * self.bandlimit * max(dt, 0))
+        self.last_output = alpha * (self.last_output + data - self.last_input)
+        self.last_input = data
+        return self.last_output

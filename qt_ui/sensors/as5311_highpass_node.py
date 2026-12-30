@@ -9,7 +9,7 @@ from qt_ui.sensors import styles
 from qt_ui.sensors.sensor_node_interface import SensorNodeInterface
 from qt_ui import settings
 from stim_math.sensors.as5311 import AS5311Data
-from stim_math.sensors.filters import HighPass
+from stim_math.sensors.filters import VariableRateHighPass
 
 
 class AS5311HighPassNode(QWidget, SensorNodeInterface):
@@ -83,7 +83,8 @@ class AS5311HighPassNode(QWidget, SensorNodeInterface):
         # setup algorithm variables
         self.position_filtered = 0
         # TODO: configure
-        self.filter = HighPass(0.1, 50)
+        self.filter = VariableRateHighPass(0.1)
+        self.last_update = time.time()
 
         # setup plot variables
         self.x = []
@@ -97,7 +98,9 @@ class AS5311HighPassNode(QWidget, SensorNodeInterface):
         if not self.is_node_enabled():
             return
 
-        self.position_filtered = self.filter.update(data.x)
+        now = time.time()
+        self.position_filtered = self.filter.update(data.x, now - self.last_update)
+        self.last_update = now
         if self.checkbox.isChecked():
             self.position_filtered = np.abs(self.position_filtered)
 
